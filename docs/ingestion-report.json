@@ -1,0 +1,16 @@
+{
+  "files": [],
+  "inserted": {
+    "countries": 32,
+    "date_quarters": 28,
+    "health_systems": 212,
+    "health_performance": 5936,
+    "workforce": 0,
+    "observations": 11648
+  },
+  "warnings": [
+    "workforce.csv not found; workforce indicators will be unavailable until provided."
+  ],
+  "source": "10alytics Track 1 Challenge Dataset",
+  "provenance": "challenge_synthetic"
+}
