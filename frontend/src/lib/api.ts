@@ -1,8 +1,12 @@
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
+import { localApi } from './localApi';
+
+const configured = import.meta.env.VITE_API_URL;
+export const isLocalMode = configured === 'local' || (!configured && import.meta.env.PROD);
+const API = configured && configured !== 'local' ? configured : 'http://localhost:8000/api/v1';
 
 export function getToken() { return localStorage.getItem('medpulse_token'); }
 export function setToken(token: string) { localStorage.setItem('medpulse_token', token); }
-export function clearToken() { localStorage.removeItem('medpulse_token'); }
+export function clearToken() { localStorage.removeItem('medpulse_token'); localStorage.removeItem('medpulse_local_user'); }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getToken();
@@ -17,7 +21,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return res.json();
 }
 
-export const api = {
+const remoteApi = {
   login: (email: string, password: string) => request<{access_token:string}>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
   register: (payload: { full_name: string; email: string; password: string }) => request<{access_token:string}>('/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
   forgotPassword: (email: string) => request<{ok:boolean; message:string; dev_reset_token?:string}>('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),
@@ -36,3 +40,5 @@ export const api = {
   updateProfile: (payload: { full_name: string }) => request('/auth/me', { method: 'PATCH', body: JSON.stringify(payload) }),
   changePassword: (payload: { current_password: string; new_password: string }) => request('/auth/me/password', { method: 'POST', body: JSON.stringify(payload) }),
 };
+
+export const api: typeof remoteApi = isLocalMode ? (localApi as any) : remoteApi;
